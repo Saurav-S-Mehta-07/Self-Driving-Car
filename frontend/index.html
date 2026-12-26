@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>const theme=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:localStorage.arenaTheme||'dark'</script>
+<title>Arena — Self-driving lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 32'%3E%3Cpath fill='%23155cdb' d='M0 30 17 2h9L9 30zm14 0L28 7l14 23h-9l-5-9-5 9z'/%3E%3C/svg%3E">
+<link rel="stylesheet"  href="/static/styles.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#drive"><svg width="42" height="32" viewBox="0 0 42 32" fill="currentColor"><path d="M0 30 17 2h9L9 30zm14 0L28 7l14 23h-9l-5-9-5 9z"/></svg>ARENA</a>
+<nav><a href="#drive">Drive</a><a href="#train">Training</a><a href="#insights">Insights</a><a href="#policy">Q-table</a><a href="#guide">Guide</a></nav>
+<div class="row"><span class="status" id="online">Connecting</span><button id="theme" aria-label="Toggle dark mode">☾</button></div>
+</div></header>
+<main class="wrap">
+<section id="drive">
+<div class="hero">
+
+<div class="intro">
+<div class="eyebrow"><i></i> AUTONOMOUS DRIVING LAB</div>
+<h1>Take the wheel.<br><em>Or let AI drive.</em></h1>
+
+<p class="lead">Choose a route. Drive it yourself or watch the SARSA agent navigate traffic.</p>
+<div id="paces" class="row" aria-label="Road pace">
+<button data-road="city">City</button><button data-road="highway">Highway</button><button data-road="express">Express</button><small id="speed"></small></div>
+<div class="row"><button class="primary" id="human"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M2 10h8m4 0h8M12 14v8"/></svg> Drive now</button>
+<button id="agent"><span>▶</span> Watch agent</button></div>
+<small>Press Enter in Pygame to begin</small>
+</div>
+<a class="explore" href="#routes">Explore routes ↓</a>
+</div>
+<div id="routes" class="routes">
+<div class="heading"><h2>Three roads to drive</h2><span>From the simulator</span></div>
+<div class="scenes">
+<button data-scene="city"><img src="/static/city.jpg" alt="Curve between downtown storefronts"><strong>City</strong><span>Winding boulevard · 12 m/s</span></button>
+<button data-scene="highway"><img src="/static/highway.jpg" alt="Straight tree-lined highway at sunset"><strong>Highway</strong><span>Long straights · 18 m/s</span></button>
+<button data-scene="express"><img src="/static/express.jpg" alt="Elevated bridge at night"><strong>Express</strong><span>Sweeping bends · 24 m/s</span></button>
+</div>
+</div>
+<div class="brief"><div><h2>Driving controls</h2><p>Press Enter in Pygame to start. Press Tab in either mode for route, traffic and playback settings. In Watch agent, you can change the car’s appearance while SARSA controls speed and steering. Press Esc to exit. The controls below are for manual driving. Mint radar markers show faster cars approaching from behind.</p>
+<dl class="keys">
+<div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Change lane · A / D</dd></div>
+<div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Speed up or slow down</dd></div>
+<div><dt><kbd>M</kbd> <kbd>N</kbd></dt><dd>Switch route or sky</dd></div>
+<div><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>Pause or toggle radar</dd></div>
+</dl></div>
+<div class="routepreview">
+<canvas id="road" width="900" height="540" aria-label="Interactive 3D route illustration"></canvas>
+<div class="hudbar"><span id="roadTitle">Highway</span><small>Route preview</small></div>
+<div class="preview"><button id="left" aria-label="Move left">←</button><button id="right" aria-label="Move right">→</button><button id="motion" aria-label="Pause preview">Ⅱ</button></div>
+</div></div>
+</section>
+<section id="train">
+
+<h2>Train the agent</h2>
+<form class="panel" id="config">
+<div class="row"><label>Training scenarios <select id="trainingRoad" name="road"><option value="mixed" selected>Mixed · City + Highway + Express</option><option value="city">City · 12 m/s only</option><option value="highway">Highway · 18 m/s only</option><option value="express">Express · 24 m/s only</option><option value="standard">HighwayEnv default only</option></select></label><small>Mixed mode balances scenarios by episode and updates one shared Q-table. Headless training uses straight lanes with each scenario's pace and reward range. Native human and agent sessions do use the selected City/Highway/Express lane geometry.</small></div>
+<div id="fields" class="grid"></div>
+<div class="row options"><label><input type="checkbox" name="resume" checked> Resume checkpoint</label><label><input type="checkbox" name="warm_start"> Learn from demos</label><small id="demos"></small></div>
+<div class="row"><button class="primary" id="start">Start training →</button><button type="button" id="stop" disabled>Stop run</button><span id="job" role="status"></span><a href="#insights">View live insights →</a></div>
+<p>Training writes to the local checkpoint. The bundled policy stays in published/checkpoints.</p>
+</form>
+<article class="live" id="live" hidden><div class="heading"><h3>Training progress</h3><span id="progressText"></span></div><progress id="progress"></progress><div id="liveStats"></div><canvas id="liveCurve" height="144" aria-label="Live reward history"></canvas></article>
+</section>
+<section id="insights">
+<div class="heading"><h2>Run insights</h2><select id="runs" aria-label="Run history"></select></div>
+<p class="caption" id="scenarioBreakdown">Scenario exposure will appear when episode history is available.</p>
+<div id="journey" hidden>
+<div><strong>Reward over the run</strong><small id="spanInfo"></small></div>
+<div class="comparison"><span id="firstReward"></span><span aria-hidden="true">→</span><span id="lastReward"></span><b id="rewardGain"></b></div>
+</div>
+<p class="caption">Choose a measure to chart it. Each change compares the last half of the selected episodes with the first half.</p>
+<div id="averages"></div>
+<article class="panel plot"><div class="heading"><h3 id="plotTitle">Episode reward</h3>
+<div class="row"><select id="metric" aria-label="Metric"><option value="total_reward">Reward</option><option value="steps">Survival steps</option><option value="safe">Collision-free</option><option value="epsilon">Epsilon</option><option value="avg_td_error">TD error</option><option value="avg_q">Mean Q</option></select>
+<button id="smooth" aria-pressed="true">10-episode mean</button><select id="period" aria-label="Episode window"><option value="0">All episodes</option><option value="10">Last 10</option><option value="25">Last 25</option><option value="50">Last 50</option></select>
+<button id="export">↓ CSV</button></div></div>
+<div id="chartLegend"><span id="average"></span><span id="change"></span><span id="curveKey"></span></div>
+<div class="graph"><canvas id="history" height="255" tabindex="0" aria-label="Episode trend. Use arrow keys to inspect."></canvas><output hidden id="tip"></output></div>
+<div class="heading"><small id="point"></small><small id="count"></small><a href="#train" id="trainLink">Configure training ↗</a></div></article>
+<article class="report" id="report"><h3>Run breakdown</h3><dl id="takeaway"></dl>
+<p>Survival is measured in decisions. The collision-free rate counts episodes that reached the time limit. A change of one percentage point is shown as 1 pp.</p></article>
+</section>
+<section id="policy">
+
+<div class="heading"><h2>Inside the Q-table</h2><button id="reload">Reload checkpoint</button></div>
+<p>One shared checkpoint stores separate state ranges for Standard, City, Highway, and Express. Scenario is part of each state, so mixed training updates the corresponding rows rather than separate tables.</p>
+<div class="split">
+<div class="panel"><div class="heading"><h3>Road state</h3><label>State ID <input type="number" min="0" max="3455" id="state" value="1767"></label></div>
+<div class="grid" id="features"></div></div>
+<div class="panel"><h3>Action values</h3><div id="values"></div><div id="decision"></div></div></div>
+<article class="panel matrix"><div class="heading"><h3>Policy matrix</h3><div class="row"><label><input id="learned" type="checkbox"> Nonzero rows</label><button id="prev">←</button><small id="pages"></small><button id="next">→</button></div></div><div class="tablewrap"><table><thead><tr><th>Scenario</th><th>State</th><th>Left</th><th>Idle</th><th>Right</th><th>Faster</th><th>Slower</th></tr></thead><tbody id="matrix"></tbody></table></div><small>Choose a row to decode it above. Highlighted cells show the highest value in each state.</small></article>
+</section>
+<section id="guide">
+<div class="heading"><h2>Project documentation</h2><select id="docs" aria-label="Project document"></select></div>
+<p class="version">Original repository documentation · For this Desktop edition use Arena.cmd on port 8765 and Tab for driving settings.</p>
+<div class="reader"><aside id="chapters" aria-label="Document contents"></aside><article id="notes"></article></div>
+</section>
+<footer><span>Arena Self-Driving</span><button id="top">Back to top ↑</button></footer>
+</main>
+<div id="notice" role="status" hidden></div>
+</body></html>

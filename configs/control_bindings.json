@@ -1,0 +1,12 @@
+{
+  "default_profile": "arrows",
+  "profiles": {
+    "arrows": {
+      "LANE_LEFT": ["left"],
+      "LANE_RIGHT": ["right"],
+      "FASTER": ["up"],
+      "SLOWER": ["down"],
+      "IDLE": ["space"]
+    }
+  }
+}
